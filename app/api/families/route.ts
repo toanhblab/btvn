@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createFamily, parentFamilyId, signIn } from '@/lib/auth';
+import { createFamily, khongCanPin, parentFamilyId, signIn } from '@/lib/auth';
 import { getFamilyById, updateFamilyName } from '@/lib/store';
 import { chu } from '@/lib/i18n/server';
 
@@ -16,6 +16,11 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: Request) {
   const T = await chu();
+  // App ghim vao mot nha (lib/pin.ts): khong mo them nha moi, nha moi tao ra
+  // cung khong bao gio duoc hien.
+  if (await khongCanPin()) {
+    return NextResponse.json({ error: T('App đang dùng riêng cho nhà mình, không cần mã PIN.') }, { status: 409 });
+  }
   const body = await req.json().catch(() => null);
   // Ten mac dinh KHONG dich: nha moi luon bat dau o ui_locale 'vi' (migration 018),
   // dich theo nha DANG MO se luu ten tieng Nhat cho mot nha hien tieng Viet.

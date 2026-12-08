@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { attemptPin, changePin, parentFamilyId, signIn, signOut } from '@/lib/auth';
+import { attemptPin, changePin, khongCanPin, parentFamilyId, signIn, signOut } from '@/lib/auth';
 import { chu } from '@/lib/i18n/server';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +42,11 @@ export async function PATCH(req: Request) {
   const T = await chu();
   const familyId = await parentFamilyId();
   if (!familyId) return NextResponse.json({ error: T('Cần mã PIN của bố mẹ.') }, { status: 401 });
+  // App ghim vao nha co ma nay (lib/pin.ts): doi PIN di la app khong tim ra nha
+  // minh nua va quay ve man nhap PIN. Khoa han, man Cai dat cung da an nut nay.
+  if (await khongCanPin()) {
+    return NextResponse.json({ error: T('App đang dùng riêng cho nhà mình, không cần mã PIN.') }, { status: 409 });
+  }
 
   const body = await req.json().catch(() => null);
   const result = await changePin(familyId, String(body?.oldPin ?? ''), String(body?.newPin ?? ''));

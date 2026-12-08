@@ -1,4 +1,4 @@
-import { parentFamilyId } from '@/lib/auth';
+import { khongCanPin, parentFamilyId } from '@/lib/auth';
 import { getFamilyById, listChildren } from '@/lib/store';
 import ThanhBen from './ThanhBen';
 import ThanhDuoi from './ThanhDuoi';
@@ -17,14 +17,19 @@ export const dynamic = 'force-dynamic';
  */
 export default async function BomeLayout({ children }: { children: React.ReactNode }) {
   const familyId = await parentFamilyId();
-  const [family, kids] = familyId
-    ? await Promise.all([getFamilyById(familyId), listChildren(familyId)])
-    : [null, []];
+  const [family, kids, ghimMotNha] = familyId
+    ? await Promise.all([getFamilyById(familyId), listChildren(familyId), khongCanPin()])
+    : [null, [], false];
 
   return (
     <div className="parent-scope min-h-screen xl:pl-[260px]">
       {family && (
-        <ThanhBen familyName={family.name} childCount={kids.length} slug={family.slug} />
+        <ThanhBen
+          familyName={family.name}
+          childCount={kids.length}
+          slug={family.slug}
+          coPin={!ghimMotNha}
+        />
       )}
       <div className="min-h-screen max-w-lg mx-auto pb-24 xl:max-w-none xl:pb-0">{children}</div>
       <ThanhDuoi />

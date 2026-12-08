@@ -17,7 +17,18 @@ import { useT } from '@/lib/i18n/client';
  * PIN chi duoc KIEM TRA qua /api/pin/kiem-tra, khong mo phien bo me tren may
  * nay: day thuong la iPad dung chung cua cac con (PRD 4.5).
  */
-export default function DatLaiGio({ onDatLai }: { onDatLai: () => void }) {
+export default function DatLaiGio({
+  onDatLai,
+  coPin = true,
+}: {
+  onDatLai: () => void;
+  /**
+   * false = app ghim vao mot nha (lib/pin.ts `maNhaCoDinh`, 2026-12-08): khong con
+   * PIN nao, va phan /bome cung mo tu do, nen ban phim PIN o day khong chan duoc
+   * ai. Bam nut la dat lai gio ngay.
+   */
+  coPin?: boolean;
+}) {
   const T = useT();
   const [mo, setMo] = useState(false);
   const [pin, setPin] = useState('');
@@ -59,7 +70,7 @@ export default function DatLaiGio({ onDatLai }: { onDatLai: () => void }) {
     <>
       {/* Nho va nhat: con dang lam bai khong duoc coi day la mot nut cua minh */}
       <button
-        onClick={() => setMo(true)}
+        onClick={() => (coPin ? setMo(true) : onDatLai())}
         className="text-k-body-sm text-outline hover:text-on-surface-variant
                    px-4 py-2 min-h-k-tap"
       >

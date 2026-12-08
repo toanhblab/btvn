@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { maNhaCoDinh } from './lib/pin';
 
 /**
  * Chan toan bo /bome/* neu chua mo khoa bang PIN.
@@ -13,6 +14,10 @@ import { NextResponse, type NextRequest } from 'next/server';
  * se khong go duoc chu ky nen moi trang /bome deu day ve man nhap PIN.
  */
 export default function proxy(req: NextRequest) {
+  // App ghim vao mot nha (lib/pin.ts): khong co PIN nao de nhap, cho qua het.
+  // O Edge khong tra DB duoc nen khong biet nha do co that khong — neu khong
+  // co, tung trang /bome van tu day ve /bome/pin (parentFamilyId() ra null).
+  if (maNhaCoDinh()) return NextResponse.next();
   const hasCookie = Boolean(req.cookies.get('btvn_parent')?.value);
   if (!hasCookie) {
     const url = req.nextUrl.clone();

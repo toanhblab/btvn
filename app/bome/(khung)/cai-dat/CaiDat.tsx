@@ -18,6 +18,7 @@ export default function CaiDat({
   soSach,
   hasAI,
   hasBlob,
+  coPin = true,
 }: {
   family: Family;
   /** So nhiem vu hang ngay dang co (ca dang tat) — hien o the dan sang trang rieng. */
@@ -26,6 +27,11 @@ export default function CaiDat({
   soSach: number;
   hasAI: boolean;
   hasBlob: boolean;
+  /**
+   * false = app ghim vao mot nha (lib/pin.ts `maNhaCoDinh`): khong co PIN de
+   * doi, khong co phien de dang xuat, nen an hai khoi do.
+   */
+  coPin?: boolean;
 }) {
   const T = useT();
   const router = useRouter();
@@ -134,7 +140,8 @@ export default function CaiDat({
 
       </section>
 
-      {/* ---- Doi ma PIN ---- */}
+      {/* ---- Doi ma PIN ---- (an khi app ghim vao mot nha, xem `coPin`) */}
+      {coPin && (
       <section className={THE}>
       <h2 className="text-p-label uppercase text-on-surface-variant mb-2">{T('Mã PIN')}</h2>
       {!moPin ? (
@@ -210,6 +217,7 @@ export default function CaiDat({
       )}
 
       </section>
+      )}
 
       {/* ---- Nhiem vu hang ngay: tu issue #42 la TRANG RIENG (them sao, nhom,
           giao cho tung con nen the o day se dai gap doi) — the nay chi con la
@@ -260,6 +268,7 @@ export default function CaiDat({
       {/* Khoi "Vung nguy hiem" (nut "Quen PIN tren thiet bi nay") da bo han theo
           yeu cau cua captain o issue #17. Thay vao do la nut "Dang xuat" (captain
           2026-10-22) — cung goi DELETE /api/pin, xem NutDangXuat. */}
+      {coPin && (
       <section className={THE}>
       <h2 className="text-p-label uppercase text-on-surface-variant mb-2">{T('Phần của bố mẹ')}</h2>
       <NutDangXuat
@@ -267,6 +276,7 @@ export default function CaiDat({
                    min-h-p-tap text-left text-error disabled:opacity-60 mb-4 xl:shadow-none xl:p-0 xl:mb-0"
       />
       </section>
+      )}
 
       {msg && <p className="text-p-body-sm text-on-surface-variant mt-3">{msg}</p>}
       {error && <p className="text-p-body text-error bg-error-container rounded-card p-3 mt-3">{error}</p>}

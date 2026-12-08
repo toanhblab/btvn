@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { parentFamilyId } from '@/lib/auth';
+import { khongCanPin, parentFamilyId } from '@/lib/auth';
 import { getFamilyById, listBooks, listChildren, listChores, todayISO, trangThaiDonVideo } from '@/lib/store';
 import type { LanDonVideo } from '@/lib/store';
 import { hasNeon } from '@/lib/db';
@@ -32,6 +32,8 @@ export default async function Page() {
   ]);
   if (!family) redirect('/bome/pin');
   const T = await chu();
+  // App ghim vao mot nha (lib/pin.ts): khong co PIN nao, an moi cau noi ve PIN.
+  const coPin = !(await khongCanPin());
 
   /** Luot nao chua ket thuc tu te thi to do — chay xong ma sai cung vay. */
   const hong = (l: LanDonVideo | null) => Boolean(l && (l.coLoi || l.chuaXong));
@@ -61,9 +63,13 @@ export default async function Page() {
   return (
     <main className="px-p-page pt-4 xl:max-w-[1080px] xl:mx-auto xl:px-12 xl:py-12">
       <h1 className="text-p-headline text-on-background mb-1">{T('Cài đặt')}</h1>
-      <p className="text-p-body-sm text-on-surface-variant mb-5 xl:text-p-body xl:max-w-3xl xl:mb-8">
-        {T('Nhà mình dùng chung một mã PIN, không cần tài khoản. Nhà khác dùng mã riêng của họ và không thấy được gì của nhà mình.')}
-      </p>
+      {coPin ? (
+        <p className="text-p-body-sm text-on-surface-variant mb-5 xl:text-p-body xl:max-w-3xl xl:mb-8">
+          {T('Nhà mình dùng chung một mã PIN, không cần tài khoản. Nhà khác dùng mã riêng của họ và không thấy được gì của nhà mình.')}
+        </p>
+      ) : (
+        <div className="mb-5 xl:mb-8" />
+      )}
 
       {/* Tu 1280px chia hai cot (ban thiet ke 01): trai la ho so cac con, phai la
           ten nha / ma PIN / vung nguy hiem. Duoi 1280px hai khung chi la the
@@ -140,7 +146,9 @@ export default async function Page() {
               <ol className="list-decimal pl-5 text-p-body-sm text-on-surface flex flex-col gap-1.5">
                 <li>{T('Trên iPhone / iPad của con, mở trang này bằng Safari.')}</li>
                 <li>{T('Bấm nút Chia sẻ (ô vuông có mũi tên lên) rồi chọn "Thêm vào MH chính".')}</li>
-                <li>{T('Bấm "Thêm". Lần mở đầu, nếu app hỏi máy này của nhà nào thì nhập mã PIN của nhà một lần.')}</li>
+                {coPin && (
+                  <li>{T('Bấm "Thêm". Lần mở đầu, nếu app hỏi máy này của nhà nào thì nhập mã PIN của nhà một lần.')}</li>
+                )}
               </ol>
               <p className="text-p-body-sm text-on-surface-variant mt-3">
                 {T('Trên Android hoặc máy tính dùng Chrome: bấm menu ⋮ rồi chọn "Cài đặt ứng dụng" (hoặc "Thêm vào Màn hình chính").')}
@@ -220,6 +228,7 @@ export default async function Page() {
             soSach={books.length}
             hasAI={Boolean(process.env.NOUS_API_KEY)}
             hasBlob={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+            coPin={coPin}
           />
         </div>
       </div>

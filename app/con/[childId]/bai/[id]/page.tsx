@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { viewingFamilyId } from '@/lib/auth';
+import { khongCanPin, viewingFamilyId } from '@/lib/auth';
 import { getAssignment, getChild, listAssignments, todayISO } from '@/lib/store';
 import ChiTietBai from './ChiTietBai';
 
@@ -37,6 +37,7 @@ export default async function Page({
       childId={childId}
       celebrate={celebrate}
       blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+      coPin={!(await khongCanPin())}
     />
   );
 }

@@ -23,11 +23,14 @@ export default function ChiTietBai({
   childId,
   celebrate,
   blobEnabled,
+  coPin = true,
 }: {
   assignment: Assignment;
   childId: string;
   celebrate: boolean;
   blobEnabled: boolean;
+  /** false = app ghim vao mot nha: "Bố mẹ đặt lại giờ" khong hoi PIN (DatLaiGio). */
+  coPin?: boolean;
 }) {
   const T = useT();
   // Ngon ngu cua nha: doan de bai khong phai tieng Anh doc bang giong nay (nha
@@ -287,6 +290,7 @@ export default function ChiTietBai({
                 assignmentId={assignment.id}
                 minutes={assignment.durationMinutes}
                 onConPhaiCho={setGiayPhaiCho}
+                coPin={coPin}
               />
             )}
           </div>

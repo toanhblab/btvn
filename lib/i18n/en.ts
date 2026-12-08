@@ -18,6 +18,7 @@ export const EN = {
   'Mã PIN này dành riêng cho bản demo, chọn mã khác nhé.': 'This PIN is reserved for the demo. Please pick a different one.',
   'Sai nhiều lần quá. Thử lại sau {n} giây.': 'Too many wrong attempts. Try again in {n} seconds.',
   'Cần mã PIN của bố mẹ.': "Parent's PIN required.",
+  'App đang dùng riêng cho nhà mình, không cần mã PIN.': 'This app is set up for one family only, so no PIN is needed.',
   'Máy này chưa gắn với nhà nào.': 'This device is not linked to any family yet.',
   'Không kết nối được. Thử lại nhé.': 'Could not connect. Please try again.',
   'Nhà mình': 'Our family',
