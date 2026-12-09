@@ -15,6 +15,7 @@ export const KO: Record<Key, string> = {
   'Mã PIN này dành riêng cho bản demo, chọn mã khác nhé.': '이 PIN은 데모 전용입니다. 다른 번호를 선택해 주세요.',
   'Sai nhiều lần quá. Thử lại sau {n} giây.': '틀린 횟수가 너무 많습니다. {n}초 후에 다시 시도해 주세요.',
   'Cần mã PIN của bố mẹ.': '보호자 PIN이 필요합니다.',
+  'App đang dùng riêng cho nhà mình, không cần mã PIN.': '이 앱은 한 가족 전용이라 PIN이 필요하지 않습니다.',
   'Máy này chưa gắn với nhà nào.': '이 기기는 아직 어느 가족에도 연결되지 않았습니다.',
   'Không kết nối được. Thử lại nhé.': '연결할 수 없습니다. 다시 시도해 주세요.',
   'Nhà mình': '우리 가족',

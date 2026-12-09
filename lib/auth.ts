@@ -20,7 +20,7 @@
 
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
-import { PIN_LEN } from './pin';
+import { PIN_LEN, maNhaCoDinh } from './pin';
 import { pinDanhRieng } from './i18n/ngonNgu';
 import type { Key, Tham } from './i18n/chu';
 import {
@@ -35,7 +35,7 @@ const PARENT_COOKIE = 'btvn_parent';
 export const DEVICE_COOKIE = 'btvn_nha';
 const SECRET = process.env.PIN_SECRET || 'dev-secret-doi-truoc-khi-deploy';
 
-export { PIN_LEN };
+export { PIN_LEN, maNhaCoDinh };
 
 /** PIN phai la dung 4 chu so — ban phim o man nhap chi co so nen day la chot cuoi. */
 export const pinOk = (pin: string) => new RegExp(`^\\d{${PIN_LEN}}$`).test(pin);
@@ -142,9 +142,43 @@ export async function signOut(): Promise<void> {
   (await cookies()).delete(PARENT_COOKIE);
 }
 
-/** Nha cua phien bo me hien tai. null = chua nhap PIN. */
+/* ---------------- Mot nha duy nhat (khong passcode) ----------------
+ *
+ * Tu 2026-12-08 chi nha captain dung app: `maNhaCoDinh()` (lib/pin.ts) cho ma
+ * PIN cua nha do, mac dinh 0308 (doi duoc bang BTVN_MA_NHA). Tim ra nha mang ma do thi ca phan bo me lan man
+ * cua con deu la nha do — khong can nhap PIN, khong can gan may, cookie bi bo qua.
+ *
+ * KHONG tim ra (DB chua co nha mang ma do, hoac PIN_SECRET khac nen hash lech)
+ * thi tra null va moi thu chay nhu cu, nhap PIN nhu truoc — tuc la loi thi app
+ * khoa lai chu khong mo ra mot nha nao khac.
+ *
+ * Nho id theo ma: id nha khong doi, ma moi request goi `viewingFamilyId` nhieu
+ * lan. Chi nho khi TIM THAY — chua co nha thi lan sau tim lai.
+ */
+const nhoNhaCoDinh = new Map<string, string>();
+
+export async function nhaCoDinhId(): Promise<string | null> {
+  const ma = maNhaCoDinh();
+  if (!ma) return null;
+  const daNho = nhoNhaCoDinh.get(ma);
+  if (daNho) return daNho;
+  const nha = await findFamilyByPin(ma);
+  if (!nha) return null;
+  nhoNhaCoDinh.set(ma, nha.id);
+  return nha.id;
+}
+
+/** App dang ghim vao mot nha — man nhap PIN, nut Dang xuat, doi PIN deu an. */
+export async function khongCanPin(): Promise<boolean> {
+  return (await nhaCoDinhId()) !== null;
+}
+
+/**
+ * Nha cua phien bo me hien tai. null = chua nhap PIN.
+ * Ghim vao mot nha (xem `nhaCoDinhId`) thi luon la nha do.
+ */
 export async function parentFamilyId(): Promise<string | null> {
-  return unseal((await cookies()).get(PARENT_COOKIE)?.value);
+  return (await nhaCoDinhId()) ?? unseal((await cookies()).get(PARENT_COOKIE)?.value);
 }
 
 export async function isParent(): Promise<boolean> {
@@ -154,7 +188,7 @@ export async function isParent(): Promise<boolean> {
 /* ---------------- Nha gan voi thiet bi ---------------- */
 
 export async function deviceFamilyId(): Promise<string | null> {
-  return unseal((await cookies()).get(DEVICE_COOKIE)?.value);
+  return (await nhaCoDinhId()) ?? unseal((await cookies()).get(DEVICE_COOKIE)?.value);
 }
 
 /**

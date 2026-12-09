@@ -155,6 +155,7 @@ export default function DongHoLamBai({
   assignmentId,
   minutes,
   onConPhaiCho,
+  coPin = true,
 }: {
   assignmentId: string;
   minutes: number;
@@ -165,6 +166,8 @@ export default function DongHoLamBai({
    * setInterval thu hai.
    */
   onConPhaiCho?: (giay: number) => void;
+  /** Chuyen thang cho <DatLaiGio>: false = dat lai gio khong hoi PIN. */
+  coPin?: boolean;
 }) {
   const T = useT();
   const ngonNgu = useNgonNgu();
@@ -352,7 +355,7 @@ export default function DongHoLamBai({
       )}
 
       {/* Con bam nham "Bat dau lam" — bo me go PIN ngay tren may nay de xoa gio */}
-      <DatLaiGio onDatLai={datLaiGio} />
+      <DatLaiGio onDatLai={datLaiGio} coPin={coPin} />
     </div>
   );
 }

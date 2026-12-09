@@ -15,6 +15,7 @@ export const JA: Record<Key, string> = {
   'Mã PIN này dành riêng cho bản demo, chọn mã khác nhé.': 'このPINはデモ専用です。別の番号を選んでください。',
   'Sai nhiều lần quá. Thử lại sau {n} giây.': '間違いが多すぎます。{n}秒後にもう一度お試しください。',
   'Cần mã PIN của bố mẹ.': '保護者のPINが必要です。',
+  'App đang dùng riêng cho nhà mình, không cần mã PIN.': 'このアプリは一家族専用なので、PINは不要です。',
   'Máy này chưa gắn với nhà nào.': 'この端末はまだどの家族にも登録されていません。',
   'Không kết nối được. Thử lại nhé.': '接続できませんでした。もう一度お試しください。',
   'Nhà mình': 'わが家',

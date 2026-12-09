@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { khongCanPin } from '@/lib/auth';
 import ChonNha from './ChonNha';
 import { chu } from '@/lib/i18n/server';
 
@@ -14,6 +16,8 @@ export default async function Page({
 }: {
   searchParams: Promise<{ loi?: string }>;
 }) {
+  // App ghim vao mot nha (lib/pin.ts): khong co nha nao de chon.
+  if (await khongCanPin()) redirect('/con');
   const { loi } = await searchParams;
   const T = await chu();
   return (

@@ -18,10 +18,13 @@ export default function ThanhBen({
   familyName,
   childCount,
   slug,
+  coPin = true,
 }: {
   familyName: string;
   childCount: number;
   slug: string;
+  /** false = app ghim vao mot nha, khong co phien bo me de dang xuat. */
+  coPin?: boolean;
 }) {
   const T = useT();
   const path = usePathname();
@@ -78,10 +81,12 @@ export default function ThanhBen({
             </span>
           </span>
         </Link>
-        <NutDangXuat
-          className="w-full flex items-center gap-3 rounded-full px-4 min-h-p-tap mt-1 text-on-surface-variant
-                     hover:bg-error-container hover:text-error disabled:opacity-60"
-        />
+        {coPin && (
+          <NutDangXuat
+            className="w-full flex items-center gap-3 rounded-full px-4 min-h-p-tap mt-1 text-on-surface-variant
+                       hover:bg-error-container hover:text-error disabled:opacity-60"
+          />
+        )}
       </div>
     </aside>
   );
