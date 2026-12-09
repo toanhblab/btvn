@@ -145,7 +145,7 @@ export async function signOut(): Promise<void> {
 /* ---------------- Mot nha duy nhat (khong passcode) ----------------
  *
  * Tu 2026-12-08 chi nha captain dung app: `maNhaCoDinh()` (lib/pin.ts) cho ma
- * PIN cua nha do, lay tu bien moi truong BTVN_MA_NHA. Tim ra nha mang ma do thi ca phan bo me lan man
+ * PIN cua nha do, mac dinh 0308 (doi duoc bang BTVN_MA_NHA). Tim ra nha mang ma do thi ca phan bo me lan man
  * cua con deu la nha do — khong can nhap PIN, khong can gan may, cookie bi bo qua.
  *
  * KHONG tim ra (DB chua co nha mang ma do, hoac PIN_SECRET khac nen hash lech)

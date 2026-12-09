@@ -242,7 +242,7 @@ bằng AI là chưa hoạt động. Đặt vào `.env.local`:
 | `NOUS_API_KEY` | Tách bài tạm theo dòng, có cảnh báo rõ cho bố mẹ | portal.nousresearch.com |
 | `NOUS_MODEL` | Dùng `anthropic/claude-sonnet-5.5` — **phải là model có vision** | Danh sách ở `/v1/models` |
 | `PIN_SECRET` | Dùng chuỗi mặc định — **phải đổi trước khi deploy** | Tự đặt |
-| `BTVN_MA_NHA` | App nhiều nhà, bố mẹ nhập mã PIN như cũ | Mã PIN 4 số của nhà mình. Đặt rồi thì app **bỏ hẳn passcode** và luôn mở dữ liệu của nhà đó, ai có link cũng vào được. Tìm không ra nhà mang mã này thì app tự quay về nhập PIN |
+| `BTVN_MA_NHA` | Dùng mã `0308` ghi sẵn trong code (`lib/pin.ts`): app **không có passcode**, luôn mở dữ liệu nhà có mã PIN đó, ai có link cũng vào được. Tìm không ra nhà mang mã này thì app tự quay về nhập PIN | Đặt mã khác để ghim vào nhà khác; đặt chuỗi rỗng để trở lại app nhiều nhà, nhập PIN như cũ |
 | `BTVN_PGLITE_DIR` | PGlite ở `.data/pg` | Chỉ để test / thử trên DB tạm (`memory://` = trong RAM) |
 | `CRON_SECRET` | `/api/don-video` trả 401 cho mọi request, tức **việc dọn video không chạy** | Tự đặt, ≥16 ký tự; Vercel tự gửi nó trong header `Authorization` khi gọi cron |
 | `DON_VIDEO_CHAY_THAT` | Việc dọn video **chỉ chạy thử**: liệt kê ra log, không xoá gì | Đặt `1` để bật xoá thật — xem "Dọn video quá hạn" |

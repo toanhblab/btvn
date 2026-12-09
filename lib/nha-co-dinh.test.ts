@@ -1,8 +1,10 @@
 /**
  * App GHIM vao mot nha — bo passcode (captain 2026-12-08: "chi nha minh dung app,
- * bo passcode, dung du lieu cua nha minh tren production").
+ * bo passcode, dung du lieu nha co ma 0308 tren production"; ma ghi thang vao
+ * code, khong can dat gi tren Vercel).
  *
- * Ma o day la ma GIA ('2468') — ma that chi nam o bien moi truong production.
+ * Phan lon bai dung ma GIA ('2468') qua BTVN_MA_NHA; bai cuoi kiem MAC DINH 0308
+ * khi khong dat bien nao.
  *
  * Luat nam o lib/pin.ts (`maNhaCoDinh`) + lib/auth.ts (`nhaCoDinhId`): co nha
  * mang ma do thi MOI duong doc/ghi la nha do, khong man PIN, khong man chon nha,
@@ -35,7 +37,7 @@ mock.module('next/headers', {
 
 const { chayMigrations } = await import('../scripts/db.mjs');
 const { query, queryTx } = await import('./db.ts');
-const { maNhaCoDinh } = await import('./pin.ts');
+const { maNhaCoDinh, MA_NHA_MAC_DINH } = await import('./pin.ts');
 const { signIn, hashPin, parentFamilyId, viewingFamilyId, deviceFamilyId, khongCanPin, nhaCoDinhId } =
   await import('./auth.ts');
 const { insertFamily } = await import('./store.ts');
@@ -67,9 +69,10 @@ beforeEach(() => {
 
 const demNha = async () => Number((await query<{ n: number }>('SELECT count(*)::int AS n FROM families'))[0].n);
 
-test('maNhaCoDinh: chi lay tu BTVN_MA_NHA; khong dat hoac rong = nhieu nha', () => {
+test('maNhaCoDinh: khong dat bien = 0308 ghi trong code; dat ma khac thi doi; chuoi rong = nhieu nha', () => {
   delete process.env.BTVN_MA_NHA;
-  assert.equal(maNhaCoDinh(), null);
+  assert.equal(MA_NHA_MAC_DINH, '0308');
+  assert.equal(maNhaCoDinh(), '0308');
   process.env.BTVN_MA_NHA = ` ${MA} `;
   assert.equal(maNhaCoDinh(), MA);
   process.env.BTVN_MA_NHA = '';
@@ -142,4 +145,14 @@ test('BTVN_MA_NHA tro toi ma khong co nha: lui ve che do nhap PIN, khong mo nha 
   assert.equal(await parentFamilyId(), null);
   await signIn(nhaB.id, true, PIN_B);
   assert.equal(await parentFamilyId(), nhaB.id);
+});
+
+test('KHONG dat BTVN_MA_NHA (nhu production hien tai): app tu ghim vao nha 0308, khong can cookie', async () => {
+  delete process.env.BTVN_MA_NHA;
+  const nha0308 = await insertFamily('Nha 0308', await hashPin('0308'));
+  assert.equal(await parentFamilyId(), nha0308.id);
+  assert.equal(await viewingFamilyId(), nha0308.id);
+  assert.equal(await khongCanPin(), true);
+  const res = proxy(new NextRequest('http://localhost/bome'));
+  assert.equal(res.headers.get('location'), null, 'proxy khong day ve /bome/pin');
 });
